@@ -35,6 +35,11 @@
   .note{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
   .go{margin-top:auto;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:9px;background:var(--navy);color:#fff;font-weight:600;font-size:15px;text-decoration:none;padding:0 16px}
   .go:hover{background:var(--navy2)}
+  .snap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .snap>div{background:var(--pale);border-radius:9px;padding:9px 10px;display:flex;flex-direction:column;gap:2px}
+  .snap b{font-size:17px;color:var(--navy);line-height:1.2}
+  .snap span{font-size:11.5px;color:var(--muted);line-height:1.3}
+  .snap .few{font-size:12px;font-weight:600;color:var(--muted)}
   .mapwrap{position:relative}
   #mt{width:100%;height:auto;display:block;overflow:visible}
   #mt .state{fill:var(--navy2);stroke:var(--steel);stroke-width:2}
@@ -72,7 +77,7 @@
     <div class="head">
       <div class="kicker">Service Area</div>
       <h2>Our 11 counties</h2>
-      <p class="lede">BSCMLS serves 11 counties in Southwest Montana. Tap a county to see its towns and Major Areas.</p>
+      <p class="lede">These are the 11 counties BSCMLS serves. Tap a county to see its towns, Major Areas and recent sales.</p>
     </div>
     <div class="card" id="card" aria-live="polite"></div>
     <div class="mapwrap">
@@ -168,7 +173,24 @@
 <script>
 (function(){
   /* Market Summary page on bscmls.com (the page that holds the Market Summary iFrame) */
-  const SUMMARY_URL = "https://www.bscmls.com/market-summary";
+  const ANALYTICS_URL = "https://www.bscmls.com/market-analytics";
+  const STATS = "https://bscmls.github.io/bscmls-stats/stats/";
+  /* county snapshot: last 12 months of residential sales, from the public summary files (totals and medians only) */
+  let IDX = null, RES = null;
+  const statsReady = fetch(STATS + "index.json?v=" + Date.now()).then(r => r.json())
+    .then(i => { IDX = i; return fetch(STATS + "ALL_RES.json?v=" + i.updated); }).then(r => r.json()).then(j => { RES = j; }).catch(() => {});
+  const money = v => "$" + Math.round(v).toLocaleString("en-US");
+  function snapshot(c){
+    if (!IDX || !RES) return "";
+    const ci = IDX.counties.indexOf(c), N = IDX.periods.length, w = IDX.windows.indexOf((N - 12) + "-" + (N - 1));
+    const row = ci >= 0 && RES.g["c" + ci], cell = row && row[w];
+    if (!cell) return "";
+    const v = (x, f) => x === -1 ? '<span class="few">Fewer than 3 sales</span>' : x == null ? "—" : f(x);
+    return `<div><p class="lab">Last 12 months · Residential</p><div class="snap">
+      <div><b>${cell[0].toLocaleString("en-US")}</b><span>Closed sales</span></div>
+      <div><b>${v(cell[2], money)}</b><span>Median sale price</span></div>
+      <div><b>${v(cell[3], x => Math.round(x))}</b><span>Median days on market</span></div></div></div>`;
+  }
   const INFO = {"Beaverhead":{"towns":["Dillon","Lima","Wisdom"],"majors":[["Madison/Beaverhead/Jefferson",["7B"]]]},"Broadwater":{"towns":["Townsend","Toston"],"majors":[["Broadwater County",["9A"]]]},"Deer Lodge":{"towns":["Anaconda","Opportunity"],"majors":[["Butte and Surrounding Areas",["10A"]]]},"Gallatin":{"towns":["Bozeman","Belgrade","Big Sky","Manhattan","Three Forks","West Yellowstone"],"majors":[["Bozeman City Limits",["1NE","1NW","1SK","1SM"]],["Greater Bozeman Area",["2B","2FC","2G","2N","2NW","2SE","2SW","2T"]],["Belgrade",["3B","3N","3S"]],["Greater Manhattan",["4MA","4MC","4MN","4MS"]],["Greater Three Forks",["4TC","4TN","4TP","4TSW"]],["Greater Big Sky",["5BMV","5CN","5CS","5SPM"]],["West Yellowstone",["5W"]]]},"Granite":{"towns":["Philipsburg","Drummond"],"majors":[["Butte and Surrounding Areas",["10P"]]]},"Jefferson":{"towns":["Boulder","Whitehall","Clancy","Montana City"],"majors":[["Madison/Beaverhead/Jefferson",["7J"]]]},"Madison":{"towns":["Ennis","Virginia City","Sheridan","Twin Bridges"],"majors":[["Madison/Beaverhead/Jefferson",["7MM","7MR"]],["Greater Big Sky",["5BMT","5MLB","5SPM"]]]},"Meagher":{"towns":["White Sulphur Springs"],"majors":[["Meagher County",["11A"]]]},"Park":{"towns":["Livingston","Gardiner","Clyde Park","Emigrant","Cooke City"],"majors":[["Park County",["6C","6E","6G","6N","6NW","6PVE","6PVW","6SV","6SW"]]]},"Silver Bow":{"towns":["Butte"],"majors":[["Butte and Surrounding Areas",["10OB"]]]},"Sweet Grass":{"towns":["Big Timber"],"majors":[["Sweet Grass County",["8S"]]]},"Powell":{"towns":["Deer Lodge"],"majors":[["Butte and Surrounding Areas",["10DL"]]]}};
   const SVC = ["Beaverhead","Broadwater","Deer Lodge","Gallatin","Granite","Jefferson","Madison","Meagher","Park","Silver Bow","Sweet Grass"];
   const $ = id => document.getElementById(id), card = $("card");
@@ -192,12 +214,11 @@
     if (isPowell){
       h += `<p class="note">Deer Lodge is in Powell County, outside the 11-county service area. BSCMLS lists it with the Butte area (MLS area 10DL).</p>`;
     } else {
-      h += `<a class="go" href="${SUMMARY_URL}" target="_top" data-c="${esc(c)}">${esc(c)} County Market Summary&nbsp;→</a>`;
+      h += `<div class="snapwrap">${snapshot(c)}</div><a class="go" href="${ANALYTICS_URL}" target="_top">Explore Market Analytics&nbsp;→</a>`;
     }
     card.innerHTML = h;
     card.querySelector(".back").onclick = home;
-    const go = card.querySelector(".go");
-    if (go) go.addEventListener("click", () => { try { localStorage.setItem("bscmls-county", JSON.stringify({ c, t: Date.now() })); } catch (e) {} });
+    if (!isPowell && !IDX) statsReady.then(() => { const w = card.querySelector(".snapwrap"); if (w) w.innerHTML = snapshot(c); });
   }
   shapes.forEach(s => {
     s.addEventListener("click", () => pick(s.dataset.c));
