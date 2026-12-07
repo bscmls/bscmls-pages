@@ -69,7 +69,7 @@ const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors' });
 const aerial = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   { maxZoom: 19, attribution: "Imagery &copy; Esri" });
-const map = L.map("map", { layers: [streets], zoomControl: false, tap: true });
+const map = L.map("map", { layers: [streets], zoomControl: false, tap: true, zoomSnap: 0.25, zoomDelta: 0.5 });
 L.control.zoom({ position: "bottomright" }).addTo(map);
 L.control.layers({ "Streets": streets, "Aerial": aerial }, null, { position: "bottomright", collapsed: true }).addTo(map);
 
@@ -156,7 +156,9 @@ Promise.resolve(window.AREAS).then(gj => {
     l.bindTooltip(`${f.properties.code} · ${f.properties.name}`, { sticky: true, className: "lbl", direction: "top", offset: [0, -6] });
   } }).addTo(map);
   layer.on("click", e => { L.DomEvent.stopPropagation(e); show(e.latlng.lat, e.latlng.lng, ""); });
-  map.fitBounds(layer.getBounds(), { padding: [20, 20] });
+  // fit the service area snugly; leave room at the top for the search bar
+  const fit = () => map.fitBounds(layer.getBounds(), { paddingTopLeft: [8, 70], paddingBottomRight: [8, 8] });
+  fit(); let rzt; window.addEventListener("resize", () => { clearTimeout(rzt); rzt = setTimeout(() => { if (!marker) fit(); }, 200); });
   map.on("zoomend", () => { const z = map.getZoom(), was = window.__z; window.__z = z; if ((was >= 13) !== (z >= 13)) layer.eachLayer(l => { if (l !== selected) layer.resetStyle(l); }); });
 });
 })();
