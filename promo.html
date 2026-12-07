@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSCMLS Training Library promo</title>
+<style>
+  html,body{margin:0;height:100%;background:#1B2C4A}
+  .w{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  video{width:100%;height:100%;object-fit:contain;display:block;background:#1B2C4A}
+  .play{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer;padding:0}
+  .play:focus-visible{outline:3px solid #E2AE4C;outline-offset:-3px}
+  .play[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="w">
+  <video id="v" src="BSCMLS-Training-Library-promo.mp4" poster="promo-poster.jpg" preload="metadata" playsinline controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
+  <button class="play" id="p" aria-label="Play video"></button>
+</div>
+<script>
+  var v = document.getElementById("v"), p = document.getElementById("p");
+  p.onclick = function(){ v.controls = true; v.play(); };
+  v.addEventListener("play", function(){ p.hidden = true; v.controls = true; });
+  v.addEventListener("ended", function(){ p.hidden = false; v.controls = false; v.currentTime = 0; v.load(); });
+</script>
+</body>
+</html>
