@@ -175,6 +175,7 @@
   /* Market Summary page on bscmls.com (the page that holds the Market Summary iFrame) */
   const ANALYTICS_URL = "https://www.bscmls.com/market-analytics";
   const STATS = "https://bscmls.github.io/bscmls-stats/stats/";
+  const mlab = p => ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p.slice(5) - 1] + " " + p.slice(0, 4);
   /* county snapshot: last 12 months of residential sales, from the public summary files (totals and medians only) */
   let IDX = null, RES = null;
   const statsReady = fetch(STATS + "index.json?v=" + Date.now()).then(r => r.json())
@@ -186,7 +187,7 @@
     const row = ci >= 0 && RES.g["c" + ci], cell = row && row[w];
     if (!cell) return "";
     const v = (x, f) => x === -1 ? '<span class="few">Fewer than 3 sales</span>' : x == null ? "—" : f(x);
-    return `<div><p class="lab">Last 12 months · Residential</p><div class="snap">
+    return `<div><p class="lab">${mlab(IDX.periods[N - 12])} – ${mlab(IDX.periods[N - 1])} · Residential sales</p><div class="snap">
       <div><b>${cell[0].toLocaleString("en-US")}</b><span>Closed sales</span></div>
       <div><b>${v(cell[2], money)}</b><span>Median sale price</span></div>
       <div><b>${v(cell[3], x => Math.round(x))}</b><span>Median days on market</span></div></div></div>`;
