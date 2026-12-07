@@ -12,7 +12,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;background:transparent;color:var(--ink);font-family:Lexend,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   .band{background:var(--navy);color:#fff;border-radius:0}
-  .inner{max-width:1240px;margin:0 auto;padding:14px 24px 12px;display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-areas:'head map' 'card map';grid-template-rows:auto 1fr;column-gap:28px;align-items:start}
+  .inner{max-width:1240px;margin:0 auto;padding:14px 24px 12px;display:grid;grid-template-columns:minmax(300px,540px) minmax(0,1fr);grid-template-areas:'head map' 'card map';grid-template-rows:auto 1fr;column-gap:28px;align-items:start}
   .head{grid-area:head} .card{grid-area:card;align-self:start} .mapwrap{grid-area:map;align-self:center}
   .kicker{color:var(--gold);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
   h2{font-size:clamp(24px,3.4vw,32px);font-weight:700;margin:2px 0 4px}
@@ -210,7 +210,7 @@
     const title = isPowell ? "Deer Lodge area" : c + " County";
     let h = `<div class="ttl"><p class="cn">${esc(title)}</p><button class="back" type="button">‹ All counties</button></div>`;
     h += `<div><p class="lab">${isPowell ? "Town" : "Main towns"}</p><p class="towns">${d.towns.map(esc).join(" · ")}</p></div>`;
-    h += `<div><p class="lab">Major Area${d.majors.length > 1 ? "s" : ""}</p><ul class="maj"${(d.majors.length < 2 || d.majors.some(m => m[0].length > 18)) ? ' style="grid-template-columns:1fr"' : ""}>${d.majors.map(m => `<li>${esc(m[0])}</li>`).join("")}</ul></div>`;
+    h += `<div><p class="lab">Major Area${d.majors.length > 1 ? "s" : ""}</p><ul class="maj"${d.majors.length < 2 ? ' style="grid-template-columns:1fr"' : ""}>${d.majors.map(m => `<li${m[0].length > 22 ? ' style="grid-column:1/-1"' : ""}>${esc(m[0])}</li>`).join("")}</ul></div>`;
     if (isPowell){
       h += `<p class="note">Deer Lodge is in Powell County, outside the 11-county service area. BSCMLS lists it with the Butte area (MLS area 10DL).</p>`;
     } else {
