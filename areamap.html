@@ -39,6 +39,10 @@
   .leaflet-tooltip.lbl{background:#fff;border:0;box-shadow:0 2px 8px rgba(14,30,54,.25);font:600 13px Lexend,sans-serif;color:var(--navy);padding:4px 8px}
   .leaflet-control-layers{font-family:Lexend,sans-serif;border-radius:10px!important}
   .pin{width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--gold);border:3px solid var(--navy);transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .fsbtn{display:inline-flex!important;align-items:center;gap:7px;background:#fff;color:var(--navy)!important;font:600 13.5px Lexend,sans-serif;padding:8px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(14,30,54,.22);border:1px solid var(--line);text-decoration:none;margin-top:84px!important}
+  @media (min-width:960px){ .fsbtn{margin-top:18px!important;padding:11px 14px;font-size:14px} }
+  .fsbtn:hover{background:var(--navy);color:#fff!important}
+  @media (max-width:620px){ .fsbtn{margin-top:74px!important;padding:7px 10px} }
   @media (max-width:620px){ .search input{font-size:16px;padding:12px} .search button span{display:none} .search button{padding:0 14px} .card{bottom:20px} .hint{display:none} }
 </style>
 </head>
@@ -72,6 +76,14 @@ const aerial = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services
 const map = L.map("map", { layers: [streets], zoomControl: false, tap: true, zoomSnap: 0.25, zoomDelta: 0.5 });
 L.control.zoom({ position: "bottomright" }).addTo(map);
 L.control.layers({ "Streets": streets, "Aerial": aerial }, null, { position: "bottomright", collapsed: true }).addTo(map);
+/* "Full screen" button: only when the map is embedded in another page; opens this map on its own in a new tab */
+if (window.parent !== window){
+  const FS = L.Control.extend({ options: { position: "topright" }, onAdd: function(){
+    const a = L.DomUtil.create("a", "fsbtn"); a.href = location.href.split("#")[0]; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen';
+    L.DomEvent.disableClickPropagation(a); return a; } });
+  new FS().addTo(map);
+}
 
 let layer, data, marker, selected;
 const PAL = ["#4A7FB5","#E2AE4C","#5E9C6B","#C7683E","#8A6BB0","#3E9AA6","#C25B7A","#9AA346"];
