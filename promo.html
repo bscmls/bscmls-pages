@@ -10,17 +10,21 @@
   video{width:100%;height:100%;object-fit:contain;display:block;background:#1B2C4A}
   .play{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer;padding:0}
   .play:focus-visible{outline:3px solid #E2AE4C;outline-offset:-3px}
+  .play i{position:absolute;left:72%;top:45%;transform:translate(-50%,-50%);width:clamp(46px,15vw,124px);aspect-ratio:1;border-radius:50%;
+    background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.6);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;transition:background .15s,transform .15s}
+  .play i:after{content:"";margin-left:12%;border-style:solid;border-width:calc(clamp(46px,15vw,124px)*.2) 0 calc(clamp(46px,15vw,124px)*.2) calc(clamp(46px,15vw,124px)*.32);border-color:transparent transparent transparent rgba(255,255,255,.9)}
+  .play:hover i{background:rgba(255,255,255,.28);transform:translate(-50%,-50%) scale(1.06)}
   .play[hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="w">
   <video id="v" src="BSCMLS-Training-Library-promo.mp4" poster="promo-poster.jpg" preload="metadata" playsinline controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
-  <button class="play" id="p" aria-label="Play video"></button>
+  <button class="play" id="p" aria-label="Play video"><i></i></button>
 </div>
 <script>
   var v = document.getElementById("v"), p = document.getElementById("p");
-  p.onclick = function(){ v.controls = true; v.play(); };
+  p.onclick = function(){ p.hidden = true; v.controls = true; v.play(); };
   v.addEventListener("play", function(){ p.hidden = true; v.controls = true; });
   v.addEventListener("ended", function(){ p.hidden = false; v.controls = false; v.currentTime = 0; v.load(); });
 </script>
