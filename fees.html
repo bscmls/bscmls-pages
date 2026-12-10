@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSCMLS Membership Fees by Month</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1B2C4A;--gold:#A8781E;--goldbg:#FBF6EA;--line:#E3E8EF;--muted:#5F6E84}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent;font-family:Lexend,system-ui,sans-serif;color:var(--navy)}
+  .wrap{max-width:1200px;margin:0 auto;padding:2px}
+  .card{background:#fff;border:1px solid #C4C9D0;border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  col.m{width:34%}
+  thead th{background:var(--navy);color:#fff;font-weight:600;font-size:17px;height:58px;padding:0 16px;text-align:center}
+  thead th:first-child{text-align:left}
+  thead th small{display:block;font-weight:400;font-size:12px;color:#C9D3E3;margin-top:2px}
+  tbody td{height:50px;padding:0 16px;border-top:1px solid var(--line);font-size:17px;text-align:center;font-variant-numeric:tabular-nums}
+  tbody td:first-child{text-align:left;font-weight:500}
+  tbody tr:nth-child(even) td{background:#F6F8FB}
+  .amt{font-weight:700;font-size:19px}
+  .sub{display:block;font-size:12px;font-weight:500;color:var(--gold);line-height:1.1;margin-top:1px}
+  tr.renew td{background:var(--goldbg)!important;border-top:2px solid var(--gold)}
+  tr.renew + tr td{border-top:2px solid var(--gold)}
+  .tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--gold);color:#fff;font-size:11px;font-weight:600;letter-spacing:.04em;vertical-align:2px}
+  @media (max-width:560px){
+    thead th{font-size:14px;padding:0 8px}
+    thead th small{font-size:10.5px}
+    tbody td{font-size:15px;padding:0 8px}
+    .amt{font-size:17px}
+    .sub{font-size:10.5px}
+    .tag{display:block;width:max-content;margin:2px 0 0;font-size:10px;padding:1px 7px}
+    col.m{width:36%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+<table>
+  <colgroup><col class="m"><col><col></colgroup>
+  <thead><tr><th>Month you join</th><th>Brokers / Salespersons</th><th>Appraisers</th></tr></thead>
+  <tbody>
+    <tr><td>January</td><td><span class="amt">$150</span></td><td><span class="amt">$105</span></td></tr>
+    <tr><td>February</td><td><span class="amt">$100</span></td><td><span class="amt">$70</span></td></tr>
+    <tr><td>March</td><td><span class="amt">$50</span><span class="sub">+ $600 annual fee</span></td><td><span class="amt">$35</span><span class="sub">+ $420 annual fee</span></td></tr>
+    <tr class="renew"><td>April<span class="tag">RENEWAL</span></td><td><span class="amt">$600</span></td><td><span class="amt">$420</span></td></tr>
+    <tr><td>May</td><td><span class="amt">$550</span></td><td><span class="amt">$385</span></td></tr>
+    <tr><td>June</td><td><span class="amt">$500</span></td><td><span class="amt">$350</span></td></tr>
+    <tr><td>July</td><td><span class="amt">$450</span></td><td><span class="amt">$315</span></td></tr>
+    <tr><td>August</td><td><span class="amt">$400</span></td><td><span class="amt">$280</span></td></tr>
+    <tr><td>September</td><td><span class="amt">$350</span></td><td><span class="amt">$245</span></td></tr>
+    <tr><td>October</td><td><span class="amt">$300</span></td><td><span class="amt">$210</span></td></tr>
+    <tr><td>November</td><td><span class="amt">$250</span></td><td><span class="amt">$175</span></td></tr>
+    <tr><td>December</td><td><span class="amt">$200</span></td><td><span class="amt">$140</span></td></tr>
+  </tbody>
+</table>
+</div></div>
+</body>
+</html>
