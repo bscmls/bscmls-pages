@@ -23,6 +23,7 @@
   .hero{background:var(--navy);color:#fff;position:relative;z-index:2}
   .hero-inner{max-width:1240px;margin:0 auto;padding:28px 24px 0}
   .top{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:flex-end;justify-content:space-between}
+  .top>div:first-child{flex:1 1 0;min-width:280px}
   .kicker{color:var(--gold);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
   .period{font-size:clamp(26px,4vw,38px);font-weight:700;margin:4px 0 2px}
   .sub{color:#fff;font-size:14px}
@@ -80,6 +81,7 @@
   .printareas{position:absolute;left:-10000px;top:0;width:1100px;background:#EEF2F7;padding:0 17px 12px}
   .printareas .areas{max-height:none;overflow:visible;border-radius:0}
   .printareas .ahead{position:static}
+  .filters{display:block;flex:0 0 170px;max-width:170px}
   .pdf{background:var(--gold);color:var(--navy);border:0;border-radius:7px;padding:10px 20px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
   .pdf:hover{background:#ecbd62}
 
@@ -147,7 +149,7 @@
   .pdfmode main{padding-bottom:14px;border-radius:0} .pdfmode .foot{margin:14px 0 0}
   .foot{color:var(--muted);font-size:12px;margin:26px 0 8px;text-align:center}
 
-  @media (max-width:980px){ .filters{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none} .grid,.types{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:980px){ .filters{grid-template-columns:repeat(2,minmax(0,1fr))} .grid,.types{grid-template-columns:repeat(2,minmax(0,1fr))} }
   @media (max-width:620px){
     .hero-inner{padding:20px 16px 0} main{padding:16px}
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -242,7 +244,7 @@
         <div class="f"><label for="fArea">Show</label><select id="fArea">
           <option value="all">All tours</option><option value="north">North Bozeman</option><option value="south">South Bozeman</option><option value="west">West Valley</option><option value="bigsky">Big Sky</option></select></div>
       </div>
-      <button class="pdf" id="pdf">⤓ PDF</button>
+      <button class="pdf" id="pdf"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:7px"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>Print schedule</button>
     </div>
     <div id="brk"></div>
     <div class="nexts" id="nexts"></div>
