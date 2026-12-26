@@ -47,7 +47,7 @@
   .pdfbtn{background:var(--gold,#E2AE4C)!important;border-color:#C9962F!important;color:#1B2C4A!important}
   .pdfbtn:hover{background:#1B2C4A!important;color:#fff!important}
   @media (max-width:620px){ .fsbtn{margin-top:74px!important;padding:7px 10px} }
-  @media (max-width:620px){ .search input{font-size:16px;padding:12px} .search button span{display:none} .search button{padding:0 14px} .card{bottom:20px} .hint{display:none} }
+  @media (max-width:620px){ .search input::placeholder{font-size:13px} .search input{font-size:16px;padding:12px} .search button span{display:none} .search button{padding:0 14px} .card{bottom:20px} .hint{display:none} }
 </style>
 </head>
 <body>
@@ -55,7 +55,7 @@
   <div id="map" aria-label="Map of BSCMLS areas"></div>
   <div class="bar">
     <form class="search" id="f" role="search">
-      <input id="q" type="search" placeholder="Search an address" aria-label="Search an address" autocomplete="off">
+      <input id="q" type="search" placeholder="Enter the address and city of your listing" aria-label="Enter the address and city of your listing" autocomplete="off">
       <button type="submit" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
     </form>
     <div class="sugg" id="sugg"></div>
@@ -68,6 +68,10 @@
 <script>
 (function(){
 const $ = id => document.getElementById(id);
+/* full placeholder doesn't fit on narrow phones (or the tours-page panel on phones), so drop "Enter the" there */
+(function(){ const q = $("q"), mq = matchMedia("(max-width:420px)");
+  const set = () => { q.placeholder = mq.matches ? "Address and city of your listing" : "Enter the address and city of your listing"; };
+  set(); mq.addEventListener("change", set); })();
 const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MAJ_COL = { "Bozeman City Limits":"#1B2C4A", "Greater Bozeman Area":"#4A6E96", "Belgrade":"#2E7D6B", "Greater Manhattan":"#8A6D3B",
   "Greater Three Forks":"#B5652E", "Greater Big Sky":"#6B4C9A", "West Yellowstone":"#3D7A3D", "Park County":"#A3271B",
