@@ -34,6 +34,14 @@
   .card .nm{font-size:15px;line-height:1.45}
   .card .mj{font-size:13px;color:var(--muted);margin-top:6px}
   .card .addr{font-size:12.5px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid #EEF2F7}
+  .card{max-height:calc(100% - 110px);overflow-y:auto;overscroll-behavior:contain}   /* never taller than the map (search bar stays clear) */
+  .card .code.cty{font-size:26px}
+  .card .note{margin-top:10px;background:#FBF3E2;border-left:4px solid #E2AE4C;border-radius:6px;padding:9px 11px;font-size:13px;line-height:1.5;color:#1F2E4D}
+  .card .tog{margin-top:8px;border:0;background:none;padding:0;font:600 13px Lexend,sans-serif;color:#7A5410;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .card .subs{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.45}
+  .card .subs li{display:flex;gap:8px;padding:3px 0;border-top:1px solid #EEF2F7}
+  .card .subs b{flex:none;width:52px;color:var(--navy)}
+  @media (max-width:620px){ .card{max-height:58%} .card .code.cty{font-size:22px} .card .note{font-size:12.5px;padding:8px 10px;margin-top:8px} }   /* phones: card scrolls so the county stays visible above it */
   .card .x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:4px}
   .hint{position:absolute;z-index:999;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(27,44,74,.88);color:#fff;font-size:13px;border-radius:999px;padding:7px 14px;white-space:nowrap;pointer-events:none}
   .leaflet-tooltip.lbl{background:#fff;border:0;box-shadow:0 2px 8px rgba(14,30,54,.25);font:600 13px Lexend,sans-serif;color:var(--navy);padding:4px 8px}
@@ -110,6 +118,18 @@ function findArea(lat, lng){
     if (polys.some(p => inPoly(lng, lat, p))) return f; }
   return null;
 }
+/* Silver Bow County (10OB): its 11 minor areas aren't mapped yet, so the county shows as one area with a note */
+const SB = "10OB";
+const SB_SUBS = [["10BE","Butte - E of Harrison to 4 Mi V"],["10BHV","Big Hole Valley"],["10BNE","Butte - N of Front, E of Montana"],["10BS4","Butte - S of 4 Mi V"],
+  ["10BS9","Butte - S of 9 Mi V"],["10BW","Butte - W of Harrison to 4 Mi V"],["10BWM","Butte - West of Montana"],["10NEB","NE of Butte"],
+  ["10OB","Other Butte/Silver Bow Areas"],["10RA","W of Rocker to Anaconda"],["10W","Walkerville"]];
+/* keep the selected county's outline clear of the info card (only when the whole county is in view, not at street level) */
+function keepClear(l){
+  const c = $("card"), m = map.getSize(); if (!l || !c.classList.contains("on") || map.getZoom() >= 12) return;
+  const side = m.x - c.offsetWidth - 28 >= 260;   /* room beside the card? fit to its right; otherwise above it */
+  map.fitBounds(l.getBounds(), { paddingTopLeft: [side ? c.offsetLeft + c.offsetWidth + 16 : 16, 80],
+    paddingBottomRight: [side ? 16 : 16, side ? 20 : m.y - c.offsetTop + 12], maxZoom: 11 });
+}
 function show(lat, lng, label){
   const f = findArea(lat, lng);
   if (selected) layer.resetStyle(selected), selected = null;
@@ -119,12 +139,21 @@ function show(lat, lng, label){
   const c = $("card");
   if (f){
     layer.eachLayer(l => { if (l.feature === f){ selected = l; l.setStyle(selStyle); l.bringToFront(); } });
-    c.innerHTML = `<button class="x" aria-label="Close">×</button><div class="k">MLS area</div><div class="code">${esc(f.properties.code)}</div><div class="nm">${esc(f.properties.name)}</div>`
-      + (f.properties.major ? `<div class="mj">Major Area: <b>${esc(f.properties.major)}</b></div>` : "") + (label ? `<div class="addr">${esc(label)}</div>` : "");
+    c.innerHTML = f.properties.code === SB
+      ? `<button class="x" aria-label="Close">×</button><div class="k">MLS areas</div><div class="code cty">${esc(f.properties.name)}</div>`
+        + `<div class="note">Silver Bow County includes 11 MLS minor areas whose boundaries aren't mapped yet. Confirm the correct minor area for your listing before selecting it in the MLS. If you have a boundary map for these areas, please share it with us.</div>`
+        + `<button type="button" class="tog" aria-expanded="false">Show the 11 areas</button><ul class="subs" hidden>${SB_SUBS.map(a => `<li><b>${a[0]}</b><span>${esc(a[1])}</span></li>`).join("")}</ul>`
+      : `<button class="x" aria-label="Close">×</button><div class="k">MLS area</div><div class="code">${esc(f.properties.code)}</div><div class="nm">${esc(f.properties.name)}</div>`;
+    c.innerHTML += (f.properties.major ? `<div class="mj">Major Area: <b>${esc(f.properties.major)}</b></div>` : "") + (label ? `<div class="addr">${esc(label)}</div>` : "");
   } else {
     c.innerHTML = `<button class="x" aria-label="Close">×</button><div class="k">Outside the service area</div><div class="nm" style="margin-top:4px">This location isn't in a BSCMLS area.</div>` + (label ? `<div class="addr">${esc(label)}</div>` : "");
   }
-  c.classList.add("on"); c.querySelector(".x").onclick = () => { c.classList.remove("on"); if (marker) map.removeLayer(marker); if (selected) layer.resetStyle(selected), selected = null; };
+  c.classList.add("on"); c.scrollTop = 0;
+  const tog = c.querySelector(".tog");
+  if (tog) tog.onclick = () => { const u = c.querySelector(".subs"), open = u.hidden; u.hidden = !open; tog.setAttribute("aria-expanded", open);
+    tog.textContent = open ? "Hide the 11 areas" : "Show the 11 areas"; keepClear(selected); };
+  if (f && f.properties.code === SB) keepClear(selected);
+  c.querySelector(".x").onclick = () => { c.classList.remove("on"); if (marker) map.removeLayer(marker); if (selected) layer.resetStyle(selected), selected = null; };
 }
 function msg(t, err){ const m = $("msg"); m.textContent = t || ""; m.className = "msg" + (t ? " on" : "") + (err ? " err" : ""); }
 
@@ -176,7 +205,7 @@ map.on("click", e => show(e.latlng.lat, e.latlng.lng, ""));
 Promise.resolve(window.AREAS).then(gj => {
   data = gj;
   layer = L.geoJSON(gj, { style, onEachFeature: (f, l) => {
-    l.bindTooltip(`${f.properties.code} · ${f.properties.name}`, { sticky: true, className: "lbl", direction: "top", offset: [0, -6] });
+    l.bindTooltip(f.properties.code === SB ? f.properties.name : `${f.properties.code} · ${f.properties.name}`, { sticky: true, className: "lbl", direction: "top", offset: [0, -6] });
   } }).addTo(map);
   layer.on("click", e => { L.DomEvent.stopPropagation(e); show(e.latlng.lat, e.latlng.lng, ""); });
   // fit the service area snugly; leave room at the top for the search bar
