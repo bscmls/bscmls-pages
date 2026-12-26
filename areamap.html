@@ -123,14 +123,14 @@ const SB = "10OB";
 const SB_SUBS = [["10BE","Butte - E of Harrison to 4 Mi V"],["10BHV","Big Hole Valley"],["10BNE","Butte - N of Front, E of Montana"],["10BS4","Butte - S of 4 Mi V"],
   ["10BS9","Butte - S of 9 Mi V"],["10BW","Butte - W of Harrison to 4 Mi V"],["10BWM","Butte - West of Montana"],["10NEB","NE of Butte"],
   ["10OB","Other Butte/Silver Bow Areas"],["10RA","W of Rocker to Anaconda"],["10W","Walkerville"]];
-/* keep the selected county's outline clear of the info card (only when the whole county is in view, not at street level) */
+/* zoom to the selected area and center it in the open part of the map (beside the info card on wide screens, above it on narrow ones) */
 function keepClear(l){
-  const c = $("card"), m = map.getSize(); if (!l || !c.classList.contains("on") || map.getZoom() >= 12) return;
+  const c = $("card"), m = map.getSize(); if (!l || !c.classList.contains("on")) return;
   const side = m.x - c.offsetWidth - 28 >= 260;   /* room beside the card? fit to its right; otherwise above it */
   map.fitBounds(l.getBounds(), { paddingTopLeft: [side ? c.offsetLeft + c.offsetWidth + 16 : 16, 80],
-    paddingBottomRight: [side ? 16 : 16, side ? 20 : m.y - c.offsetTop + 12], maxZoom: 11 });
+    paddingBottomRight: [16, side ? 20 : m.y - c.offsetTop + 12], maxZoom: 16 });
 }
-function show(lat, lng, label){
+function show(lat, lng, label, zoomTo){
   const f = findArea(lat, lng);
   if (selected) layer.resetStyle(selected), selected = null;
   if (marker) map.removeLayer(marker);
@@ -152,7 +152,7 @@ function show(lat, lng, label){
   const tog = c.querySelector(".tog");
   if (tog) tog.onclick = () => { const u = c.querySelector(".subs"), open = u.hidden; u.hidden = !open; tog.setAttribute("aria-expanded", open);
     tog.textContent = open ? "Hide the 11 areas" : "Show the 11 areas"; keepClear(selected); };
-  if (f && f.properties.code === SB) keepClear(selected);
+  if (f && zoomTo) keepClear(selected);   /* area clicks zoom to the area; address searches stay at street level */
   c.querySelector(".x").onclick = () => { c.classList.remove("on"); if (marker) map.removeLayer(marker); if (selected) layer.resetStyle(selected), selected = null; };
 }
 function msg(t, err){ const m = $("msg"); m.textContent = t || ""; m.className = "msg" + (t ? " on" : "") + (err ? " err" : ""); }
@@ -200,14 +200,14 @@ $("f").addEventListener("submit", async e => {
   $("sugg").classList.add("on");
   $("sugg").querySelectorAll("button").forEach(b => b.onclick = () => go(r[+b.dataset.i]));
 });
-map.on("click", e => show(e.latlng.lat, e.latlng.lng, ""));
+map.on("click", e => show(e.latlng.lat, e.latlng.lng, "", true));
 
 Promise.resolve(window.AREAS).then(gj => {
   data = gj;
   layer = L.geoJSON(gj, { style, onEachFeature: (f, l) => {
     l.bindTooltip(f.properties.code === SB ? f.properties.name : `${f.properties.code} · ${f.properties.name}`, { sticky: true, className: "lbl", direction: "top", offset: [0, -6] });
   } }).addTo(map);
-  layer.on("click", e => { L.DomEvent.stopPropagation(e); show(e.latlng.lat, e.latlng.lng, ""); });
+  layer.on("click", e => { L.DomEvent.stopPropagation(e); show(e.latlng.lat, e.latlng.lng, "", true); });
   // fit the service area snugly; leave room at the top for the search bar
   const fit = () => { const hint = document.getElementById("hint"), hb = hint && hint.offsetParent ? hint.offsetHeight + 34 : 10;
     map.fitBounds(layer.getBounds(), { paddingTopLeft: [8, 74], paddingBottomRight: [8, hb] }); };
