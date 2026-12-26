@@ -188,6 +188,20 @@
   .maplinks a.gold{background:#E2AE4C;border-color:#C9962F}
   .maplinks a:hover{background:#1B2C4A;color:#fff}
   .pdfmode .maplinks{display:none}
+  /* Interactive area map: opens as a panel over the calendar (doesn't push it down, so the fixed iFrame height still fits) */
+  .maplinks{position:relative}
+  .maplinks button{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:8px;font:inherit;font-weight:600;font-size:13px;border:1.5px solid #1B2C4A;color:#1B2C4A;background:#fff;cursor:pointer}
+  .maplinks button:hover,.maplinks button[aria-expanded="true"]{background:#1B2C4A;color:#fff}
+  .mappanel{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;height:600px;background:#fff;border:1.5px solid #1B2C4A;border-radius:12px;overflow:hidden;box-shadow:0 14px 36px rgba(15,25,45,.28)}
+  .mappanel[hidden]{display:none!important}
+  .mappanel{display:flex;flex-direction:column}
+  .mapbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 8px 7px 14px;background:#1B2C4A;color:#fff;font-size:13px}
+  .mapbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .maplinks .mapx{flex:none;padding:4px 10px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:12.5px}
+  .maplinks .mapx:hover{background:#E2AE4C;border-color:#E2AE4C;color:#1B2C4A}
+  .mappanel iframe{display:block;width:100%;flex:1;border:0}
+  @media (max-width:620px){ .mappanel{height:480px} .maplinks>span{flex-basis:100%} }   /* buttons always on their own row, so "Hide map" doesn't shift the page */
+  @media print{ .mappanel{display:none!important} }
   .akey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
   .ak{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
   .ak.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
@@ -253,7 +267,7 @@
 <main>
   <div class="loc" id="bozHead"><h2>Gallatin Valley <small style="font-size:14px;font-weight:500;color:var(--muted)">Bozeman, Belgrade, Manhattan &amp; Three Forks</small></h2><span class="lm"><b>Every Thursday at 8:30 am</b> · SMR &amp; MLS Building, 4020 Valley Commons Drive</span></div>
   <div class="akey" id="akey"></div>
-  <div class="maplinks"><span>Not sure which area a listing is in?</span><a href="https://bscmls.com/service-area" target="_top"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Interactive area map</a><a class="gold" href="https://jmp.sh/0FcGMzAN" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>Printable map</a></div>
+  <div class="maplinks"><span>Not sure which area a listing is in?</span><button type="button" id="mapBtn" aria-expanded="false" aria-controls="mapPanel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span id="mapBtnTxt">Interactive area map</span></button><a class="gold" href="https://jmp.sh/0FcGMzAN" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>Printable map</a><div class="mappanel" id="mapPanel" hidden><div class="mapbar"><span>Search an address or tap the map to see its MLS area</span><button type="button" class="mapx" id="mapX" aria-label="Close map">Close &times;</button></div><iframe id="mapFrame" title="BSCMLS interactive area map" loading="lazy"></iframe></div></div>
   <div class="months" id="boz"></div>
 
   <div class="loc" id="bsHead"><h2>Big Sky</h2><span class="lm"><b>Every other Thursday at 9:00 am</b> · Marketplace Building, 2nd floor, 33 Lone Peak Drive</span></div>
@@ -519,6 +533,22 @@ render();
   window.addEventListener("load", send);
   window.addEventListener("resize", soon);
   setInterval(send, 2000);
+})();
+</script>
+<script>
+(function(){
+  const btn = document.getElementById("mapBtn"), txt = document.getElementById("mapBtnTxt"),
+        panel = document.getElementById("mapPanel"), frame = document.getElementById("mapFrame");
+  if (!btn) return;
+  function set(open){
+    if (open && !frame.src) frame.src = "https://bscmls.github.io/bscmls-pages/areamap.html";   /* load on first open so the map sizes to the panel */
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", open);
+    txt.textContent = open ? "Hide map \u25B2" : "Interactive area map";
+  }
+  btn.onclick = () => set(panel.hidden);
+  document.getElementById("mapX").onclick = () => { set(false); btn.focus(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) set(false); });
 })();
 </script>
 </body>
