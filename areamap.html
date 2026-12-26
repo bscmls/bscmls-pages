@@ -127,7 +127,7 @@ const SB_SUBS = [["10BE","Butte - E of Harrison to 4 Mi V"],["10BHV","Big Hole V
 function keepClear(l){
   const c = $("card"), m = map.getSize(); if (!l || !c.classList.contains("on")) return;
   const side = m.x - c.offsetWidth - 28 >= 260;   /* room beside the card? fit to its right; otherwise above it */
-  map.fitBounds(l.getBounds(), { paddingTopLeft: [side ? c.offsetLeft + c.offsetWidth + 16 : 16, 80],
+  map.flyToBounds(l.getBounds(), { duration: 0.7, paddingTopLeft: [side ? c.offsetLeft + c.offsetWidth + 16 : 16, 80],   /* always glide (fitBounds jumps when the zoom changes) */
     paddingBottomRight: [16, side ? 20 : m.y - c.offsetTop + 12], maxZoom: 16 });
 }
 function show(lat, lng, label, zoomTo){
