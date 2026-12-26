@@ -140,10 +140,10 @@ function show(lat, lng, label, zoomTo){
   if (f){
     layer.eachLayer(l => { if (l.feature === f){ selected = l; l.setStyle(selStyle); l.bringToFront(); } });
     c.innerHTML = f.properties.code === SB
-      ? `<button class="x" aria-label="Close">×</button><div class="k">MLS areas</div><div class="code cty">${esc(f.properties.name)}</div>`
+      ? `<button class="x" aria-label="Close">×</button><div class="k">MLS minor areas</div><div class="code cty">${esc(f.properties.name)}</div>`
         + `<div class="note">Silver Bow County includes 11 MLS minor areas whose boundaries aren't mapped yet. Confirm the correct minor area for your listing before selecting it in the MLS. If you have a boundary map for these areas, please share it with us.</div>`
         + `<button type="button" class="tog" aria-expanded="false">Show the 11 areas</button><ul class="subs" hidden>${SB_SUBS.map(a => `<li><b>${a[0]}</b><span>${esc(a[1])}</span></li>`).join("")}</ul>`
-      : `<button class="x" aria-label="Close">×</button><div class="k">MLS area</div><div class="code">${esc(f.properties.code)}</div><div class="nm">${esc(f.properties.name)}</div>`;
+      : `<button class="x" aria-label="Close">×</button><div class="k">MLS minor area</div><div class="code">${esc(f.properties.code)}</div><div class="nm">${esc(f.properties.name)}</div>`;
     c.innerHTML += (f.properties.major ? `<div class="mj">Major Area: <b>${esc(f.properties.major)}</b></div>` : "") + (label ? `<div class="addr">${esc(label)}</div>` : "");
   } else {
     c.innerHTML = `<button class="x" aria-label="Close">×</button><div class="k">Outside the service area</div><div class="nm" style="margin-top:4px">This location isn't in a BSCMLS area.</div>` + (label ? `<div class="addr">${esc(label)}</div>` : "");
