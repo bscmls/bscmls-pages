@@ -118,11 +118,11 @@ function findArea(lat, lng){
     if (polys.some(p => inPoly(lng, lat, p))) return f; }
   return null;
 }
-/* Silver Bow County (10OB): its 11 minor areas aren't mapped yet, so the county shows as one area with a note */
+/* Silver Bow County (10OB): its 13 minor areas aren't mapped yet, so the county shows as one area with a note */
 const SB = "10OB";
 const SB_SUBS = [["10BE","Butte - E of Harrison to 4 Mi V"],["10BHV","Big Hole Valley"],["10BNE","Butte - N of Front, E of Montana"],["10BS4","Butte - S of 4 Mi V"],
-  ["10BS9","Butte - S of 9 Mi V"],["10BW","Butte - W of Harrison to 4 Mi V"],["10BWM","Butte - West of Montana"],["10NEB","NE of Butte"],
-  ["10OB","Other Butte/Silver Bow Areas"],["10RA","W of Rocker to Anaconda"],["10W","Walkerville"]];
+  ["10BS9","Butte - S of 9 Mi V"],["10BW","Butte - W of Harrison to 4 Mi V"],["10BWM","Butte - West of Montana"],["10GL","Georgetown Lake"],["10NEB","NE of Butte"],
+  ["10OB","Other Butte/Silver Bow Areas"],["10RA","W of Rocker to Anaconda"],["10W","Walkerville"],["10WRC","Whitehall/Rader Creek"]];
 /* zoom to the selected area and center it in the open part of the map (beside the info card on wide screens, above it on narrow ones) */
 function keepClear(l){
   const c = $("card"), m = map.getSize(); if (!l || !c.classList.contains("on")) return;
@@ -141,8 +141,8 @@ function show(lat, lng, label, zoomTo){
     layer.eachLayer(l => { if (l.feature === f){ selected = l; l.setStyle(selStyle); l.bringToFront(); } });
     c.innerHTML = f.properties.code === SB
       ? `<button class="x" aria-label="Close">×</button><div class="k">MLS minor areas</div><div class="code cty">${esc(f.properties.name)}</div>`
-        + `<div class="note">Silver Bow County includes 11 MLS minor areas whose boundaries aren't mapped yet. Confirm the correct minor area for your listing before selecting it in the MLS. If you have a boundary map for these areas, please share it with us.</div>`
-        + `<button type="button" class="tog" aria-expanded="false">Show the 11 areas</button><ul class="subs" hidden>${SB_SUBS.map(a => `<li><b>${a[0]}</b><span>${esc(a[1])}</span></li>`).join("")}</ul>`
+        + `<div class="note">Silver Bow County includes 13 MLS minor areas whose boundaries aren't mapped yet. Confirm the correct minor area for your listing before selecting it in the MLS. If you have a boundary map for these areas, please share it with us.</div>`
+        + `<button type="button" class="tog" aria-expanded="false">Show the 13 areas</button><ul class="subs" hidden>${SB_SUBS.map(a => `<li><b>${a[0]}</b><span>${esc(a[1])}</span></li>`).join("")}</ul>`
       : `<button class="x" aria-label="Close">×</button><div class="k">MLS minor area</div><div class="code">${esc(f.properties.code)}</div><div class="nm">${esc(f.properties.name)}</div>`;
     c.innerHTML += (f.properties.major ? `<div class="mj">Major Area: <b>${esc(f.properties.major)}</b></div>` : "") + (label ? `<div class="addr">${esc(label)}</div>` : "");
   } else {
@@ -151,7 +151,7 @@ function show(lat, lng, label, zoomTo){
   c.classList.add("on"); c.scrollTop = 0;
   const tog = c.querySelector(".tog");
   if (tog) tog.onclick = () => { const u = c.querySelector(".subs"), open = u.hidden; u.hidden = !open; tog.setAttribute("aria-expanded", open);
-    tog.textContent = open ? "Hide the 11 areas" : "Show the 11 areas"; keepClear(selected); };
+    tog.textContent = open ? "Hide the 13 areas" : "Show the 13 areas"; keepClear(selected); };
   if (f && zoomTo) keepClear(selected);   /* area clicks zoom to the area; address searches stay at street level */
   c.querySelector(".x").onclick = () => { c.classList.remove("on"); if (marker) map.removeLayer(marker); if (selected) layer.resetStyle(selected), selected = null; };
 }
