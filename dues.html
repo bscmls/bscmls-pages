@@ -1,22 +1,46 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BSCMLS Dues &amp; Fees</title>
+<title>BSCMLS Membership Dues &amp; Fees</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <!--
-  BSCMLS dues & fees tables, embedded on bscmls.com/membership with two iFrame blocks:
-    dues.html?t=dues  -> prorated dues by month   (iFrame height 700)
-    dues.html?t=fees  -> one-time & admin fees    (iFrame height 310)
-  To change an amount, edit the DUES / FEES lists below.
+  BSCMLS membership dues & fees, embedded on bscmls.com/membership in one iFrame block, height 840.
+  Open on a tab with ?tab=new (new member proration) — default is the annual dues & fees tab.
+  To change an amount or date, edit the lists in the script at the bottom.
 -->
 <style>
-  :root{--navy:#1B2C4A;--teal:#1D6A73;--gold:#8A6216;--red:#A3271B;--line:#DDE3EC;--ink:#1F2E4D}
+  :root{--navy:#1B2C4A;--teal:#1D6A73;--gold:#8A6216;--goldb:#E2AE4C;--red:#A3271B;--green:#2E7D4F;--line:#DDE3EC;--ink:#1F2E4D;--soft:#E8ECF4}
+  *{box-sizing:border-box}
   html,body{margin:0;background:transparent}
-  body{font-family:Lexend,Arial,sans-serif;color:var(--ink);font-size:17px}
+  body{font-family:Lexend,Arial,sans-serif;color:var(--ink);font-size:17px;line-height:1.5}
+  .tabs{display:flex;gap:8px;border-bottom:3px solid var(--navy);margin-bottom:22px}
+  .tabs button{font:600 16px Lexend,Arial,sans-serif;color:var(--navy);background:var(--soft);border:0;border-radius:8px 8px 0 0;padding:11px 20px;cursor:pointer}
+  .tabs button[aria-selected="true"]{background:var(--navy);color:#fff;box-shadow:inset 0 -4px 0 var(--goldb)}
+  .tabs button:focus-visible{outline:3px solid var(--goldb);outline-offset:2px}
+  [role="tabpanel"][hidden]{display:none}
+  .lbl{font-size:15px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+  p{margin:0 0 12px}
+  /* rate cards */
+  .rates{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+  .rate{border:1px solid #C4C9D0;border-radius:10px;padding:14px 18px}
+  .rate h3{margin:0;font-size:17px;color:var(--navy)}
+  .rate .amt{font-size:30px;font-weight:700;color:var(--navy);line-height:1.2}
+  .rate .amt small{font-size:15px;font-weight:400;color:var(--ink)}
+  .rate .sub{font-size:15px;color:#5F6E84}
+  .aside{background:var(--soft);border-left:4px solid var(--goldb);padding:10px 14px;font-size:15.5px;margin-bottom:22px}
+  /* timeline */
+  .tl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+  .step{border-radius:8px;padding:12px 14px;border-top:5px solid}
+  .step b{display:block;font-size:17px}
+  .step span{font-size:15px}
+  .g{background:#E4F1E9;border-color:var(--green)}.g b{color:var(--green)}
+  .y{background:#F7EEDC;border-color:var(--goldb)}.y b{color:var(--gold)}
+  .r{background:#FBEDEB;border-color:var(--red)}.r b{color:var(--red)}
+  /* tables */
   table{width:100%;border-collapse:collapse;border-top:3px solid var(--navy)}
-  th{font-size:15px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);text-align:left;padding:14px 0 12px;white-space:nowrap}
-  td{padding:0;height:52px;border-top:1px solid var(--line);vertical-align:middle}
+  th{font-size:15px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);text-align:left;padding:13px 0 11px;white-space:nowrap}
+  td{padding:0;height:46px;border-top:1px solid var(--line);vertical-align:middle}
   th.n,td.n{text-align:right}
   th+th,td+td{padding-left:16px}
   td.m{font-weight:700;color:var(--navy)}
@@ -25,55 +49,72 @@
   .fee{color:var(--gold)}
   tbody tr:last-child td{border-bottom:1px solid var(--line)}
   .star{color:var(--red);font-weight:700}
-  .note{margin:16px 0 0;font-size:16px;line-height:1.5}
+  .note{margin:12px 0 0;font-size:15.5px}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:4px 0 14px}
+  .form div{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:16px}
+  .form b{display:block;color:var(--teal);font-size:15px}
   .short{display:none}
-  /* phones: shorter headers, smaller type, annual fee on its own line.
-     The fees column is narrower on desktop, so it switches at a smaller width. */
-  @media (max-width:560px){
-    .dues body,body.dues{font-size:15px}
-    body.dues th{font-size:12.5px;letter-spacing:.14em}
-    body.dues td{height:48px}
-    body.dues .long{display:none} body.dues .short{display:inline}
-    body.dues td.n .fee{display:block;font-size:13px}
-    body.dues tr.two td{height:62px}
+  @media (max-width:640px){
+    body{font-size:15px}
+    .tabs button{font-size:14px;padding:10px 12px;flex:1}
+    .rates,.form{grid-template-columns:1fr 1fr;gap:10px}
+    .rate{padding:10px 12px}.rate h3{font-size:14.5px}.rate .amt{font-size:24px}.rate .amt small{font-size:13px}
+    .tl{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+    .step{padding:8px 10px}.step b{font-size:15px}.step span{font-size:13.5px}
+    .aside,.note{font-size:14px}
+    .form div{font-size:14px;padding:8px 10px}.form b{font-size:13px}
+    .lbl,th{font-size:12.5px;letter-spacing:.14em}
+    td{height:40px}
+    .long{display:none}.short{display:inline}
+    td.n .fee{display:block;font-size:13px}
+    tr.two td{height:56px}
+    .tabs{margin-bottom:16px} p{margin-bottom:10px} .form{margin-bottom:10px}
   }
-  @media (max-width:360px){ body.dues th+th,body.dues td+td{padding-left:8px} body.dues td.n .fee{font-size:12px} body.dues th{letter-spacing:.1em} }
-  @media (max-width:345px){ body.dues .af{display:block} body.dues tr.two td{height:76px} }
-  @media (max-width:400px){
-    body.fees{font-size:15px}
-    body.fees th{font-size:12.5px;letter-spacing:.14em}
-    body.fees td{height:48px}
-    body.fees .long{display:none} body.fees .short{display:inline}
-    body.fees .note{font-size:14px}
-  }
+  @media (max-width:360px){ th+th,td+td{padding-left:8px} td.n .fee{font-size:12px} th,.lbl{letter-spacing:.1em} .rate .amt{font-size:21px} }
+  @media (max-width:345px){ .af{display:block} tr.two td{height:70px} body{line-height:1.4} }
 </style></head><body>
-<div id="out"></div>
+<div class="tabs" role="tablist" aria-label="Membership dues and fees">
+  <button role="tab" id="t-annual" aria-controls="p-annual" aria-selected="true">Annual dues &amp; fees</button>
+  <button role="tab" id="t-new" aria-controls="p-new" aria-selected="false" tabindex="-1"><span class="long">New member proration</span><span class="short">New members</span></button>
+</div>
+<div role="tabpanel" id="p-annual" aria-labelledby="t-annual"></div>
+<div role="tabpanel" id="p-new" aria-labelledby="t-new" hidden></div>
 <script>
-const DUES = [            // month, broker/salesperson, appraiser
-  ["January","$150","$105"],["February","$100","$70"],
-  ["March","$50|$600","$35|$420"],            // "|" = monthly + annual fee
-  ["April [RENEWAL]","$600","$420","renew"],
+/* ---------- edit amounts and dates here ---------- */
+const RATES = { broker: { annual: "$600", monthly: "$50" }, appraiser: { annual: "$420", monthly: "$35" } };
+const TIMELINE = [ ["March 1","Invoice sent","g"], ["March 31","Payment due","g"], ["April 1","Suspended for nonpayment","y"], ["May 1","Terminated for nonpayment","r"] ];
+const DUES = [            // month, broker/salesperson, appraiser   ("|" = monthly + annual fee)
+  ["January","$150","$105"],["February","$100","$70"],["March","$50|$600","$35|$420"],["April [RENEWAL]","$600","$420","renew"],
   ["May","$550","$385"],["June","$500","$350"],["July","$450","$315"],["August","$400","$280"],
   ["September","$350","$245"],["October","$300","$210"],["November","$250","$175"],["December","$200","$140"]];
-const FEES = [            // name, amount, footnote star
-  ["New User Application","$1,000",true],["Office Transfer (assistants exempt)","$100"],
-  ["Reactivation Fee","$1,000",true],["New Office Application","$2,100"]];
-const NOTE = "Application and reactivation fees change March 1, 2027";
-
+const FEES = [ ["New User Application","$1,000",true],["Office Transfer (assistants exempt)","$100"],["Reactivation Fee","$1,000",true],["New Office Application","$2,100"] ];
+const FEE_NOTE = "Application and reactivation fees change March 1, 2027";
+/* -------------------------------------------------- */
 const amt = v => v.includes("|") ? v.split("|")[0] + ` <span class="fee">+ ${v.split("|")[1]} <span class="af">annual fee</span></span>` : v;
-const t = new URLSearchParams(location.search).get("t") || "dues";
-document.body.className = t === "fees" ? "fees" : "dues";
-let h = "";
-if (t === "fees") {
-  h = `<table><thead><tr><th colspan="2"><span class="long">One-time &amp; administrative fees</span><span class="short">One-time &amp; admin fees</span></th></tr></thead><tbody>` +
-      FEES.map(f => `<tr><td>${f[0]}${f[2] ? ' <span class="star">**</span>' : ""}</td><td class="n">${f[1]}</td></tr>`).join("") +
-      `</tbody></table><p class="note"><span class="star">**</span> ${NOTE}</p>`;
-} else {
-  h = `<table><thead><tr><th><span class="long">Month you join</span><span class="short">Month</span></th>` +
-      `<th class="n"><span class="long">Broker/Salesperson</span><span class="short">Broker</span></th><th class="n">Appraiser</th></tr></thead><tbody>` +
-      DUES.map(r => `<tr class="${r[3] || ""}${r[1].includes("|") ? " two" : ""}"><td class="m">${r[0]}</td><td class="n">${amt(r[1])}</td><td class="n">${amt(r[2])}</td></tr>`).join("") +
-      `</tbody></table>`;
-}
-document.getElementById("out").innerHTML = h;
+document.getElementById("p-annual").innerHTML =
+  `<div class="rates">
+     <div class="rate"><h3>Brokers &amp; Salespersons</h3><div class="amt">${RATES.broker.annual} <small>/ year</small></div></div>
+     <div class="rate"><h3>Appraisers</h3><div class="amt">${RATES.appraiser.annual} <small>/ year</small></div></div></div>
+   <div class="aside">Dues cover the April 1 – March 31 billing cycle. Unlicensed assistants are billed at the same rate as the licensee they support.</div>
+   <p class="lbl">Annual renewal timeline</p>
+   <div class="tl">${TIMELINE.map(s => `<div class="step ${s[2]}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>
+   <table><thead><tr><th colspan="2"><span class="long">One-time &amp; administrative fees</span><span class="short">One-time &amp; admin fees</span></th></tr></thead><tbody>` +
+   FEES.map(f => `<tr><td>${f[0]}${f[2] ? ' <span class="star">**</span>' : ""}</td><td class="n">${f[1]}</td></tr>`).join("") +
+   `</tbody></table><p class="note"><span class="star">**</span> ${FEE_NOTE}</p>`;
+document.getElementById("p-new").innerHTML =
+  `<p>New members pay only for the months left in the billing cycle, including the month they join.</p>
+   <div class="form"><div><b>Broker or Salesperson</b>${RATES.broker.monthly} × months remaining</div><div><b>Appraiser</b>${RATES.appraiser.monthly} × months remaining</div></div>
+   <p>Joining in March? Your first bill includes March plus the annual dues for the cycle that starts April 1.</p>
+   <table><thead><tr><th><span class="long">Month you join</span><span class="short">Month</span></th>
+   <th class="n"><span class="long">Broker/Salesperson</span><span class="short">Broker</span></th><th class="n">Appraiser</th></tr></thead><tbody>` +
+   DUES.map(r => `<tr class="${r[3] || ""}${r[1].includes("|") ? " two" : ""}"><td class="m">${r[0]}</td><td class="n">${amt(r[1])}</td><td class="n">${amt(r[2])}</td></tr>`).join("") +
+   `</tbody></table>`;
+/* tabs */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function show(t){ tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+  document.getElementById(x.getAttribute("aria-controls")).hidden = !on; }); }
+tabs.forEach((t, i) => { t.onclick = () => show(t);
+  t.onkeydown = e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; show(n); n.focus(); } }; });
+if (new URLSearchParams(location.search).get("tab") === "new") show(tabs[1]);
 </script>
 </body></html>
