@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BSCMLS Dues &amp; Fees</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<!--
+  BSCMLS dues & fees tables, embedded on bscmls.com/membership with two iFrame blocks:
+    dues.html?t=dues  -> prorated dues by month   (iFrame height 700)
+    dues.html?t=fees  -> one-time & admin fees    (iFrame height 310)
+  To change an amount, edit the DUES / FEES lists below.
+-->
+<style>
+  :root{--navy:#1B2C4A;--teal:#1D6A73;--gold:#8A6216;--red:#A3271B;--line:#DDE3EC;--ink:#1F2E4D}
+  html,body{margin:0;background:transparent}
+  body{font-family:Lexend,Arial,sans-serif;color:var(--ink);font-size:17px}
+  table{width:100%;border-collapse:collapse;border-top:3px solid var(--navy)}
+  th{font-size:15px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);text-align:left;padding:14px 0 12px;white-space:nowrap}
+  td{padding:0;height:52px;border-top:1px solid var(--line);vertical-align:middle}
+  th.n,td.n{text-align:right}
+  th+th,td+td{padding-left:16px}
+  td.m{font-weight:700;color:var(--navy)}
+  td.n{font-weight:700;color:var(--navy);white-space:nowrap}
+  tr.renew td{color:var(--gold)}
+  .fee{color:var(--gold)}
+  tbody tr:last-child td{border-bottom:1px solid var(--line)}
+  .star{color:var(--red);font-weight:700}
+  .note{margin:16px 0 0;font-size:16px;line-height:1.5}
+  .short{display:none}
+  /* phones: shorter headers, smaller type, annual fee on its own line */
+  @media (max-width:560px){
+    body{font-size:15px}
+    th{font-size:12.5px;letter-spacing:.14em}
+    td{height:48px}
+    .long{display:none}.short{display:inline}
+    td.n .fee{display:block;font-size:13px}
+    tr.two td{height:62px}
+    .note{font-size:14px}
+  }
+  @media (max-width:360px){ th+th,td+td{padding-left:8px} td.n .fee{font-size:12px} th{letter-spacing:.1em} }
+  @media (max-width:345px){ .af{display:block} tr.two td{height:76px} }
+</style></head><body>
+<div id="out"></div>
+<script>
+const DUES = [            // month, broker/salesperson, appraiser
+  ["January","$150","$105"],["February","$100","$70"],
+  ["March","$50|$600","$35|$420"],            // "|" = monthly + annual fee
+  ["April [RENEWAL]","$600","$420","renew"],
+  ["May","$550","$385"],["June","$500","$350"],["July","$450","$315"],["August","$400","$280"],
+  ["September","$350","$245"],["October","$300","$210"],["November","$250","$175"],["December","$200","$140"]];
+const FEES = [            // name, amount, footnote star
+  ["New User Application","$1,000",true],["Office Transfer (assistants exempt)","$100"],
+  ["Reactivation Fee","$1,000",true],["New Office Application","$2,100"]];
+const NOTE = "Application and reactivation fees change March 1, 2027";
+
+const amt = v => v.includes("|") ? v.split("|")[0] + ` <span class="fee">+ ${v.split("|")[1]} <span class="af">annual fee</span></span>` : v;
+const t = new URLSearchParams(location.search).get("t") || "dues";
+let h = "";
+if (t === "fees") {
+  h = `<table><thead><tr><th colspan="2"><span class="long">One-time &amp; administrative fees</span><span class="short">One-time &amp; admin fees</span></th></tr></thead><tbody>` +
+      FEES.map(f => `<tr><td>${f[0]}${f[2] ? ' <span class="star">**</span>' : ""}</td><td class="n" style="font-weight:400;color:var(--ink)">${f[1]}</td></tr>`).join("") +
+      `</tbody></table><p class="note"><span class="star">**</span> ${NOTE}</p>`;
+} else {
+  h = `<table><thead><tr><th><span class="long">Month you join</span><span class="short">Month</span></th>` +
+      `<th class="n"><span class="long">Broker/Salesperson</span><span class="short">Broker</span></th><th class="n">Appraiser</th></tr></thead><tbody>` +
+      DUES.map(r => `<tr class="${r[3] || ""}${r[1].includes("|") ? " two" : ""}"><td class="m">${r[0]}</td><td class="n">${amt(r[1])}</td><td class="n">${amt(r[2])}</td></tr>`).join("") +
+      `</tbody></table>`;
+}
+document.getElementById("out").innerHTML = h;
+</script>
+</body></html>
